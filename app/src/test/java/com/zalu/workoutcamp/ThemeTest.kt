@@ -11,8 +11,12 @@ class ThemeTest {
             val pairs = listOf(
                 colors.onBackground to colors.background,
                 colors.onSurface to colors.surface,
+                colors.onSurface to colors.surfaceContainer,
+                colors.onSurface to colors.surfaceContainerLowest,
                 colors.onSurface to colors.surfaceContainerHighest,
                 colors.onSurfaceVariant to colors.surfaceVariant,
+                colors.primary to colors.background,
+                colors.primary to colors.surfaceContainer,
                 colors.onPrimary to colors.primary,
                 colors.onPrimaryContainer to colors.primaryContainer,
                 colors.onSecondary to colors.secondary,

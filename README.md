@@ -34,7 +34,12 @@ and release downloads depends on GitHub's access policies.
 
 Select **Download Initial Plan** to install the 12-week plan from GitHub.
 After downloading, the plan is available offline. The app follows the
-device's light or dark display setting.
+device's light or dark display setting. The Train screen shows your weekly
+streak and next unfinished workout. During a workout, tap an exercise name
+for instructions, enter each set's load and reps, and tap the circle to
+complete it. The next set is selected automatically and the rest timer starts;
+tap the timer to adjust it or an exercise's rest control to change its duration.
+Tap a set number to select a different set, including to add optional RPE.
 
 Select **Install starter demo** to try a small original plan. To use the
 previously supplied workout, transfer your saved HTML to the device and choose

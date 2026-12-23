@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import androidx.activity.compose.BackHandler
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -15,6 +16,11 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -49,7 +55,7 @@ fun WorkoutApp(model: WorkoutViewModel) {
     val context = LocalContext.current
     val state by model.state.collectAsStateWithLifecycle()
     val error by model.error.collectAsStateWithLifecycle()
-    var page by rememberSaveable { mutableStateOf("Plans") }
+    var page by rememberSaveable { mutableStateOf("Train") }
     var selectedPlan by rememberSaveable { mutableStateOf<String?>(null) }
     var selectedWeek by rememberSaveable { mutableIntStateOf(0) }
     var selectedExercise by remember { mutableStateOf<ExercisePlan?>(null) }
@@ -92,6 +98,25 @@ fun WorkoutApp(model: WorkoutViewModel) {
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (!granted) model.error.value = "Notifications are disabled. Enable them in Android settings for rest alerts."
+    }
+    fun startWorkout(plan: Plan, week: Int, dayIndex: Int) {
+        model.act {
+            model.store.update { current ->
+                require(current.active == null) { "Finish your current workout before starting another." }
+                val day = plan.weeks[week][dayIndex]
+                val session = Session(
+                    UUID.randomUUID().toString(), "Week ${week + 1} · Day ${dayIndex + 1} · ${day.name}",
+                    plan.id, day, expand(day).map { it.copy(unit = current.unit) },
+                )
+                current.copy(active = prefill(session, current.history, current.unit))
+            }
+            page = "Workout"
+            if (Build.VERSION.SDK_INT >= 33) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    BackHandler(enabled = page == "Workout" && state?.active != null) {
+        if (selectedExercise != null) selectedExercise = null else page = "Train"
     }
 
     if (error != null) {
@@ -158,12 +183,24 @@ fun WorkoutApp(model: WorkoutViewModel) {
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Workoutcamp") }) },
+        topBar = {
+            if (page != "Train" && page != "Workout") {
+                TopAppBar(title = { Text("Workoutcamp") })
+            }
+        },
         bottomBar = {
-            NavigationBar {
-                listOf("Plans", "Workout", "History", "Settings").forEach { tab ->
-                    NavigationBarItem(selected = page == tab, onClick = { page = tab; selectedExercise = null },
-                        icon = { Text(tab.take(1)) }, label = { Text(tab) })
+            if (page != "Workout") {
+                NavigationBar {
+                    listOf("Train", "Plans", "History", "Settings").forEach { tab ->
+                        val icon = when (tab) {
+                            "Train" -> Icons.Default.Home
+                            "Plans" -> Icons.Default.List
+                            "History" -> Icons.Default.DateRange
+                            else -> Icons.Default.Settings
+                        }
+                        NavigationBarItem(selected = page == tab, onClick = { page = tab; selectedExercise = null },
+                            icon = { Icon(icon, contentDescription = null) }, label = { Text(tab) })
+                    }
                 }
             }
         },
@@ -171,12 +208,25 @@ fun WorkoutApp(model: WorkoutViewModel) {
         val current = state
         if (current == null) {
             Text("Loading workouts…", Modifier.padding(padding).padding(20.dp))
+        } else if (page == "Workout" && current.active != null && selectedExercise == null) {
+            Column(Modifier.padding(padding).fillMaxSize().padding(horizontal = 16.dp)) {
+                WorkoutScreen(current, model, onBack = { page = "Train" }, onFinished = { page = "Train" }, onExercise = { name ->
+                    selectedExercise = current.active.day.exercises.firstOrNull { it.name == name }
+                })
+            }
         } else {
             Column(
                 Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 when (page) {
+                    "Train" -> TrainScreen(
+                        current,
+                        onPlans = { selectedPlan = null; page = "Plans" },
+                        onHistory = { page = "History" },
+                        onContinue = { page = "Workout" },
+                        onStart = ::startWorkout,
+                    )
                     "Plans" -> {
                         val plan = current.plans.find { it.id == selectedPlan }
                         if (plan == null) {
@@ -239,16 +289,7 @@ fun WorkoutApp(model: WorkoutViewModel) {
                                     Column(Modifier.padding(12.dp)) {
                                         Text("Day ${index + 1} · ${day.name}", style = MaterialTheme.typography.titleMedium)
                                         Text(day.exercises.joinToString { it.name })
-                                        Button(onClick = {
-                                            if (current.active != null) {
-                                                model.error.value = "Finish your current workout before starting another."
-                                            } else {
-                                                val session = Session(UUID.randomUUID().toString(), "Week ${selectedWeek + 1} · Day ${index + 1} · ${day.name}", plan.id, day, expand(day).map { it.copy(unit = current.unit) })
-                                                model.update { it.copy(active = prefill(session, it.history, it.unit)) }
-                                                page = "Workout"
-                                                if (Build.VERSION.SDK_INT >= 33) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                            }
-                                        }) { Text("Start workout") }
+                                        Button(onClick = { startWorkout(plan, selectedWeek, index) }) { Text("Start workout") }
                                     }
                                 }
                             }
@@ -260,10 +301,7 @@ fun WorkoutApp(model: WorkoutViewModel) {
                             ExerciseDetails(selectedExercise!!, onBack = { selectedExercise = null })
                         } else if (active == null) {
                             Text("No workout in progress. Choose a day from Plans.")
-                        } else {
-                            WorkoutScreen(current, model, onExercise = { name ->
-                                selectedExercise = active.day.exercises.firstOrNull { it.name == name }
-                            })
+                            TextButton(onClick = { page = "Train" }) { Text("Back to train") }
                         }
                     }
                     "History" -> {

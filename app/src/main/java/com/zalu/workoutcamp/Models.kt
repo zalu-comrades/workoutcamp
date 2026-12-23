@@ -65,6 +65,25 @@ data class AppState(
 )
 data class CatalogEntry(val name: String, val url: String)
 
+data class PlanProgress(val completed: Int, val total: Int, val nextWeek: Int?, val nextDay: Int?)
+private val workoutTitlePattern = Regex("^Week (\\d+) · Day (\\d+) · ")
+
+fun planProgress(plan: Plan, history: List<Session>): PlanProgress {
+    val completed = history.asSequence()
+        .filter { it.planId == plan.id && it.finishedDate != null }
+        .mapNotNull { session ->
+            val match = workoutTitlePattern.find(session.title) ?: return@mapNotNull null
+            val week = match.groupValues[1].toIntOrNull()?.minus(1) ?: return@mapNotNull null
+            val day = match.groupValues[2].toIntOrNull()?.minus(1) ?: return@mapNotNull null
+            if (week in plan.weeks.indices && day in plan.weeks[week].indices) week to day else null
+        }.toSet()
+    val days = plan.weeks.flatMapIndexed { week, workouts ->
+        workouts.indices.map { day -> week to day }
+    }
+    val next = days.firstOrNull { it !in completed }
+    return PlanProgress(completed.size, days.size, next?.first, next?.second)
+}
+
 fun parseCatalog(json: com.google.gson.JsonObject): List<CatalogEntry> {
     require(json.get("schema")?.asInt == 1) { "Unsupported catalog version." }
     val entries = json.getAsJsonArray("plans").map {

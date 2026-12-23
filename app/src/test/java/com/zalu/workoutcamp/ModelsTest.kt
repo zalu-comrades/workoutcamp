@@ -7,6 +7,22 @@ import java.io.File
 import java.time.LocalDate
 
 class ModelsTest {
+    @Test fun planProgressCountsUniqueValidDaysAndFindsNextWorkout() {
+        val day = WorkoutDay("Day", listOf(ExercisePlan("Squat", listOf(Prescription("5 reps")))))
+        val plan = Plan("plan", name = "Plan", weeks = listOf(listOf(day, day), listOf(day)))
+        fun finished(title: String, planId: String = "plan") =
+            Session(title, title, planId, day, expand(day), finishedDate = "2026-01-01")
+        val history = listOf(
+            finished("Week 1 · Day 1 · Day"),
+            finished("Week 1 · Day 1 · Day"),
+            finished("Week 2 · Day 1 · Day"),
+            finished("Week 8 · Day 1 · Day"),
+            finished("Week 1 · Day 2 · Day", "other"),
+        )
+        assertEquals(PlanProgress(2, 3, 0, 1), planProgress(plan, history))
+        assertEquals(PlanProgress(3, 3, null, null), planProgress(plan, history + finished("Week 1 · Day 2 · Day")))
+    }
+
     @Test fun streakCountsWeeksAcrossYearBoundary() {
         assertEquals(2, weeklyStreak(listOf("2025-12-29", "2026-01-05"), LocalDate.parse("2026-01-07")))
         assertEquals(2, weeklyStreak(listOf("2025-12-29", "2026-01-05"), LocalDate.parse("2026-01-12")))
