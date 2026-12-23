@@ -5,6 +5,7 @@ on:
     tags:
       - "**"
       - "!manual-debug-*"
+      - "!manual-local-debug-*"
 
 permissions:
   contents: write
