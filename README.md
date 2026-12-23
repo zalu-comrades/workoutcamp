@@ -29,8 +29,12 @@ adb install app/build/outputs/apk/debug/app-debug.apk
 These are debug builds, not production-signed releases. GitHub-hosted runners
 may generate a different debug signing key on each run, so Android may refuse
 to install one build over another. Back up your workout data before
-uninstalling an older build; uninstalling removes local data. The private
-repository's actions, artifacts and releases require appropriate GitHub access.
+uninstalling an older build; uninstalling removes local data. Access to actions
+artifacts depends on GitHub's access and artifact policies.
+
+Select **Download Initial Plan** to install the 12-week plan from GitHub.
+After downloading, the plan is available offline. The app follows the
+device's light or dark display setting.
 
 Select **Install starter demo** to try a small original plan. To use the
 previously supplied workout, transfer your saved HTML to the device and choose
@@ -42,7 +46,7 @@ instructions and placeholders for videos.
 
 Additional plans can be installed from a direct HTTPS URL containing a
 Workoutcamp plan JSON object. Alternatively, enter an HTTPS URL to a catalog
-manifest and select a plan from it. No hosted catalog is configured yet.
+manifest and select a plan from it.
 Only distribute content for which you have the appropriate rights.
 
 For example, the supported plan format is:
@@ -94,7 +98,7 @@ delayed by device battery policies.
 - YouTube is loaded on demand, but individual video links must first be added
   to plan data. Playback errors shown inside YouTube's iframe may require the
   user to close and retry the player.
-- There is no preconfigured hosted catalog, automatic progression or
+- There is no automatic progression or
   exercise swapping.
 - Performance targets, accessibility, backup recovery and notifications
   across Android versions and vendors still need release-grade validation.

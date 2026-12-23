@@ -8,7 +8,7 @@
         android:name=".WorkoutApplication"
         android:allowBackup="false"
         android:label="Workoutcamp"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar"
+        android:theme="@style/Theme.Workoutcamp"
         android:usesCleartextTraffic="false">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>

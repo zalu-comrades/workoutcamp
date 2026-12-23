@@ -3,6 +3,7 @@ package com.zalu.workoutcamp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
+import java.io.File
 import java.time.LocalDate
 
 class ModelsTest {
@@ -61,5 +62,17 @@ class ModelsTest {
         assertThrows(IllegalArgumentException::class.java) {
             parse("""{"schema":2,"plans":[{"name":"Example","url":"https://example.com/plan.json"}]}""")
         }
+    }
+
+    @Test fun initialPlanContainsAllWeeksAndPrescribedSets() {
+        val file = listOf(File("plans/initial-plan.json"), File("../plans/initial-plan.json"))
+            .first { it.isFile }
+        val plan = com.google.gson.Gson().fromJson(file.readText(), Plan::class.java)
+        validateState(AppState(plans = listOf(plan)))
+        assertEquals(12, plan.weeks.size)
+        assertEquals(60, plan.weeks.sumOf { it.size })
+        assertEquals(879, plan.weeks.sumOf { week ->
+            week.sumOf { day -> day.exercises.sumOf { it.sets.size } }
+        })
     }
 }

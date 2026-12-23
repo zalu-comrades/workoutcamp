@@ -9,6 +9,7 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -16,6 +17,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
@@ -35,8 +37,9 @@ import java.util.UUID
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         val model = ViewModelProvider(this)[WorkoutViewModel::class.java]
-        setContent { MaterialTheme { WorkoutApp(model) } }
+        setContent { WorkoutcampTheme { WorkoutApp(model) } }
     }
 }
 
@@ -46,9 +49,9 @@ fun WorkoutApp(model: WorkoutViewModel) {
     val context = LocalContext.current
     val state by model.state.collectAsStateWithLifecycle()
     val error by model.error.collectAsStateWithLifecycle()
-    var page by remember { mutableStateOf("Plans") }
-    var selectedPlan by remember { mutableStateOf<String?>(null) }
-    var selectedWeek by remember { mutableIntStateOf(0) }
+    var page by rememberSaveable { mutableStateOf("Plans") }
+    var selectedPlan by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedWeek by rememberSaveable { mutableIntStateOf(0) }
     var selectedExercise by remember { mutableStateOf<ExercisePlan?>(null) }
     var showRestore by remember { mutableStateOf(false) }
     var catalogUrl by remember { mutableStateOf("") }
@@ -189,6 +192,29 @@ fun WorkoutApp(model: WorkoutViewModel) {
                                     model.update { it.copy(plans = it.plans + demoPlan()) }
                                 }) { Text("Install starter demo") }
                             }
+                            var downloading by remember { mutableStateOf(false) }
+                            Button(
+                                enabled = !downloading,
+                                onClick = {
+                                    downloading = true
+                                    model.act {
+                                        try {
+                                            val text = withContext(Dispatchers.IO) { downloadText(INITIAL_PLAN_URL) }
+                                            installPlan(model, text)
+                                        } finally {
+                                            downloading = false
+                                        }
+                                    }
+                                },
+                            ) {
+                                Text(
+                                    when {
+                                        downloading -> "Downloading Initial Plan…"
+                                        current.plans.any { it.id == "initial-plan" } -> "Update Initial Plan"
+                                        else -> "Download Initial Plan"
+                                    },
+                                )
+                            }
                             Button(onClick = { importPlan.launch(arrayOf("text/html", "text/plain", "application/octet-stream")) }) {
                                 Text("Import saved plan HTML")
                             }
@@ -326,6 +352,9 @@ private fun downloadText(address: String): String {
         connection.disconnect()
     }
 }
+
+private const val INITIAL_PLAN_URL =
+    "https://raw.githubusercontent.com/zalu-comrades/workoutcamp/main/plans/initial-plan.json"
 
 private suspend fun installPlan(model: WorkoutViewModel, json: String) {
     val plan = withContext(Dispatchers.Default) {
