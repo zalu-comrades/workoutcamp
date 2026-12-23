@@ -12,6 +12,26 @@ Install Android SDK 35 and JDK 17 or newer, then:
 adb install app/build/outputs/apk/debug/app-debug.apk
 ```
 
+### GitHub debug builds
+
+- For an on-demand build, open **Actions → Manual debug APK → Run workflow**.
+  Download the `workoutcamp-debug` artifact from the completed run. Artifacts
+  expire after 30 days or earlier if the repository's retention policy
+  requires it.
+- Pushing a tag starts **Tagged debug release**, which creates a GitHub
+  release with `workoutcamp-debug.apk` attached. For example:
+
+  ```sh
+  git tag v0.1.0
+  git push origin v0.1.0
+  ```
+
+These are debug builds, not production-signed releases. GitHub-hosted runners
+may generate a different debug signing key on each run, so Android may refuse
+to install one build over another. Back up your workout data before
+uninstalling an older build; uninstalling removes local data. The private
+repository's actions, artifacts and releases require appropriate GitHub access.
+
 Select **Install starter demo** to try a small original plan. To use the
 previously supplied workout, transfer your saved HTML to the device and choose
 **Import saved plan HTML**. The importer reads the 60 workout tables locally,
