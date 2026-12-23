@@ -35,12 +35,14 @@ Personal import and public redistribution must be considered separately.
 - Install a versioned prebuilt plan, select the current week and day, and
   follow its prescribed exercise order and sets offline.
 - Log weight, reps and optional RPE; show prescribed targets and previous
-  performance. Autofill is editable and never overwrites a user's edit.
+  performance. Autofill weight and reps from the most recent performance of
+  the same exercise. Autofill is editable and never overwrites a user's edit.
 - Complete a set, start its rest timer, and focus the next incomplete set or
   exercise. Do not automatically complete any other set or workout.
 - Display a rest countdown and notify when it ends, including in the
   background where Android permits. Let the user pause, resume, adjust, skip
-  and restart it.
+  and restart it. The default is three minutes, with a chime and vibration;
+  duration and alert options are configurable.
 - Read original or licensed exercise instructions offline. Provide a
   reusable YouTube iframe video container; exercise video links can be added
   later. Load a video only when the user requests it.
@@ -51,7 +53,8 @@ Personal import and public redistribution must be considered separately.
 
 ### Explicitly deferred
 
-Exercise swapping, automatic personalized coaching, social features, accounts,
+Exercise swapping, automatic weight progression, automatic personalized
+coaching, social features, accounts,
 ads, analytics services, cloud sync, wearables, complex charts, plate
 calculators, arbitrary plan building and an iOS app are out of scope. Design
 the data model so later extensions do not require changing historical logs,
@@ -106,19 +109,19 @@ but do not implement them speculatively.
 ### Suggestions
 
 - Display the prescribed rep target or range independently from the previous
-  completed session. An initial rep suggestion may use the plan target; a
-  range must remain visible and editable.
-- Suggest weight from the latest completed comparable set for the same
-  exercise. With no history, leave weight empty and ask the user to enter it;
-  never invent a starting load.
+  completed session. Autofill weight and reps from the latest completed
+  performance of the same exercise, not from a different exercise. The exact
+  rule for choosing a previous set when its values vary remains to be agreed.
+  With no history, leave weight empty; show the plan target and never invent a
+  starting load.
 - Keep suggestions distinct from recorded values until confirmed. The user can
   change them per set. Do not replace edited fields during navigation,
   persistence, plan updates or recovery.
 - The reference includes wave loading, rep-range progression and conditional
-  deload guidance. Capture these as requirements for explicit, reviewable
-  rules; do not silently apply an assumed formula. The first release may show
-  plan targets and history without calculating a new weight. Any future
-  calculated suggestion must identify the rule and allow override.
+  deload guidance. Do not silently apply an assumed formula: the first release
+  shows plan targets and history without automatically calculating a new
+  weight. Any future calculated suggestion must identify the rule and allow
+  override.
 - Record the user's actual performance separately from targets; never alter
   historical sets when a plan or suggestion changes.
 
@@ -133,9 +136,10 @@ another week. Test year boundaries and daylight-saving transitions.
 
 ## 5. Timer behavior and Android limits
 
-- One active timer per device session; default duration is a user setting,
-  overridable by a plan/set where specified. Persist start/deadline, duration,
-  pause state and notification identity.
+- One active timer per device session; the default is three minutes. The user
+  can configure duration and whether expiry uses a chime and/or vibration.
+  Plan/set overrides and their precedence require confirmation. Persist
+  start/deadline, duration, pause state and notification identity.
 - Derive remaining time from a clock/deadline, not accumulated screen ticks.
   Use Android's monotonic clock while the device remains booted; persist
   sufficient wall-clock and boot information to reconcile after a reboot.
@@ -161,8 +165,9 @@ another week. Test year boundaries and daylight-saving transitions.
 - Native Android notification and scheduling APIs. Use a lightweight HTTP
   client for the catalog and an Android WebView for the YouTube iframe;
   neither is needed for offline workout logging.
-- Define the minimum Android version after checking dependencies and target
-  devices. Use a release build for performance measurements.
+- Android only; iOS support is not planned. Recommend Android 10 (API 29) as
+  the minimum, subject to confirmation of target devices and dependencies.
+  Use a release build for performance measurements.
 
 ### Boundaries
 
@@ -214,7 +219,9 @@ silently replace values or discard records.
 ### Catalog and trust
 
 Host a small versioned manifest and versioned plan packages on a static HTTPS
-host such as GitHub. A package includes metadata, complete offline
+host such as GitHub. The intended catalog contains many plans from different
+sources, with appropriate reuse rights and any required attribution. A package
+includes metadata, complete offline
 prescriptions, exercise guidance and optional video URLs. Validate schema,
 version, sizes, required fields and links before installing atomically.
 Unknown schema versions or invalid downloads fail visibly; retain the
@@ -303,17 +310,17 @@ elapsed time but requires agreed interfaces and integration.
 
 ## 10. Decisions to confirm before implementation
 
-1. The target Android phone(s), desired minimum OS version and whether future
-   iOS support is important enough to reconsider Kotlin.
+1. The target Android phone(s) and whether the proposed Android 10 minimum is
+   suitable. iOS is out of scope.
 2. The rights and intended distribution of the reference plan and exercise
    instructions/videos; whether the initial plan will instead be independently
    authored or personally imported.
-3. Default rest time, whether it varies by exercise, sound/vibration
-   preference and the acceptable behavior when Android cannot deliver an
-   exact alert.
-4. The precise precedence of plan targets versus past reps for editable
-   autofill, and whether automatic weight progression belongs in the first
-   release.
+3. Whether rest time varies by exercise and the acceptable behavior when
+   Android cannot deliver an exact alert. The default is three minutes, with
+   configurable chime and vibration.
+4. Which prior set supplies weight and reps when the most recent performance
+   of an exercise has different values across its sets. No automatic weight
+   progression will be included in the first release.
 5. Whether the proposed Monday–Sunday streak and replace-on-restore backup
    behavior match expectations.
 
