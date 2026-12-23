@@ -35,8 +35,8 @@ Personal import and public redistribution must be considered separately.
 - Install a versioned prebuilt plan, select the current week and day, and
   follow its prescribed exercise order and sets offline.
 - Log weight, reps and optional RPE; show prescribed targets and previous
-  performance. Autofill weight and reps from the most recent performance of
-  the same exercise. Autofill is editable and never overwrites a user's edit.
+  performance. Autofill weight and reps from the last recorded set of the
+  same exercise. Autofill is editable and never overwrites a user's edit.
 - Complete a set, start its rest timer, and focus the next incomplete set or
   exercise. Do not automatically complete any other set or workout.
 - Display a rest countdown and notify when it ends, including in the
@@ -108,12 +108,11 @@ but do not implement them speculatively.
 
 ### Suggestions
 
-- Display the prescribed rep target or range independently from the previous
-  completed session. Autofill weight and reps from the latest completed
-  performance of the same exercise, not from a different exercise. The exact
-  rule for choosing a previous set when its values vary remains to be agreed.
-  With no history, leave weight empty; show the plan target and never invent a
-  starting load.
+- Display the prescribed rep target or range independently from previous
+  performance. Autofill weight and reps from the last recorded set of the
+  same exercise, regardless of its weight or reps; this can be a set in the
+  current workout or an earlier workout. With no history, leave weight empty;
+  show the plan target and never invent a starting load.
 - Keep suggestions distinct from recorded values until confirmed. The user can
   change them per set. Do not replace edited fields during navigation,
   persistence, plan updates or recovery.
@@ -165,9 +164,8 @@ another week. Test year boundaries and daylight-saving transitions.
 - Native Android notification and scheduling APIs. Use a lightweight HTTP
   client for the catalog and an Android WebView for the YouTube iframe;
   neither is needed for offline workout logging.
-- Android only; iOS support is not planned. Recommend Android 10 (API 29) as
-  the minimum, subject to confirmation of target devices and dependencies.
-  Use a release build for performance measurements.
+- Android only, with Android 10 (API 29) as the minimum; iOS support is not
+  planned. Use a release build for performance measurements.
 
 ### Boundaries
 
@@ -289,7 +287,7 @@ elapsed time but requires agreed interfaces and integration.
 
 | Phase | Deliverable | Dependencies / parallelizable work |
 | --- | --- | --- |
-| 0. Decisions and reference audit (2–4 days) | Confirm device, minimum Android version, timer defaults and plan-content rights; inventory every week/day, identify table anomalies and define plan fixture and acceptance cases. | Content audit, Android timer spike and UX sketches can run independently. No production content ships until rights are cleared. |
+| 0. Decisions and reference audit (2–4 days) | Confirm target devices and plan-content rights; inventory every week/day, identify table anomalies and define plan fixture and acceptance cases. | Content audit, Android timer spike and UX sketches can run independently. No production content ships until rights are cleared. |
 | 1. Foundation and contracts (2–4 days) | Android project; navigation shell; plan/session schema and migrations; agreed data and timer interfaces; test infrastructure. | Schema/design and initial UI prototypes can run in parallel after interfaces are agreed. |
 | 2. Core vertical slice (1–2 weeks) | Install a verified test plan; start a day; log and persist sets; navigate; recover; finish offline. | Plan parser/catalog, persistence/domain, and workout UI can run as separate branches against Phase 1 contracts. Integrate and test the full flow before proceeding. |
 | 3. Timer and guidance (3–5 days) | Automatic rest timer and controls, notifications, offline exercise detail and reusable YouTube iframe player with an empty-video placeholder. | Timer/platform and exercise-content UI can proceed in parallel with Phase 2 once contracts exist; both integrate with the workout screen. |
@@ -310,18 +308,15 @@ elapsed time but requires agreed interfaces and integration.
 
 ## 10. Decisions to confirm before implementation
 
-1. The target Android phone(s) and whether the proposed Android 10 minimum is
-   suitable. iOS is out of scope.
+1. The target Android phone(s) for device testing. Android 10 is the minimum;
+   iOS is out of scope.
 2. The rights and intended distribution of the reference plan and exercise
    instructions/videos; whether the initial plan will instead be independently
    authored or personally imported.
 3. Whether rest time varies by exercise and the acceptable behavior when
    Android cannot deliver an exact alert. The default is three minutes, with
    configurable chime and vibration.
-4. Which prior set supplies weight and reps when the most recent performance
-   of an exercise has different values across its sets. No automatic weight
-   progression will be included in the first release.
-5. Whether the proposed Monday–Sunday streak and replace-on-restore backup
-   behavior match expectations.
+4. Whether restore should replace existing data or merge it. The
+   Monday–Sunday weekly streak is confirmed.
 
 No application implementation has started under this specification.
