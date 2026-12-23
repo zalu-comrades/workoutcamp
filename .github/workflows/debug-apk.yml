@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -34,10 +34,13 @@ jobs:
       - name: Prepare APK
         run: cp app/build/outputs/apk/debug/app-debug.apk workoutcamp-debug.apk
 
-      - name: Upload debug APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: workoutcamp-debug
-          path: workoutcamp-debug.apk
-          if-no-files-found: error
-          retention-days: 30
+      - name: Publish debug APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="manual-debug-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$tag" workoutcamp-debug.apk \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "Manual debug build #${GITHUB_RUN_NUMBER} (attempt ${GITHUB_RUN_ATTEMPT})" \
+            --notes "Debug APK built from commit ${GITHUB_SHA}."
+          echo "[Download workoutcamp-debug.apk](https://github.com/${GITHUB_REPOSITORY}/releases/download/${tag}/workoutcamp-debug.apk)" >> "$GITHUB_STEP_SUMMARY"

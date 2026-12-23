@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - "**"
+      - "!manual-debug-*"
 
 permissions:
   contents: write

@@ -15,9 +15,9 @@ adb install app/build/outputs/apk/debug/app-debug.apk
 ### GitHub debug builds
 
 - For an on-demand build, open **Actions → Manual debug APK → Run workflow**.
-  Download the `workoutcamp-debug` artifact from the completed run. Artifacts
-  expire after 30 days or earlier if the repository's retention policy
-  requires it.
+  The completed run's summary links directly to `workoutcamp-debug.apk`.
+  Each run also creates a prerelease with an automatic `manual-debug-*` tag;
+  no tag needs to be created manually.
 - Pushing a tag starts **Tagged debug release**, which creates a GitHub
   release with `workoutcamp-debug.apk` attached. For example:
 
@@ -30,7 +30,7 @@ These are debug builds, not production-signed releases. GitHub-hosted runners
 may generate a different debug signing key on each run, so Android may refuse
 to install one build over another. Back up your workout data before
 uninstalling an older build; uninstalling removes local data. Access to actions
-artifacts depends on GitHub's access and artifact policies.
+and release downloads depends on GitHub's access policies.
 
 Select **Download Initial Plan** to install the 12-week plan from GitHub.
 After downloading, the plan is available offline. The app follows the
