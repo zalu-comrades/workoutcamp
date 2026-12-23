@@ -41,8 +41,9 @@ Personal import and public redistribution must be considered separately.
 - Display a rest countdown and notify when it ends, including in the
   background where Android permits. Let the user pause, resume, adjust, skip
   and restart it.
-- Read original or licensed exercise instructions offline and open an
-  appropriately licensed or authorized online video on demand.
+- Read original or licensed exercise instructions offline. Provide a
+  reusable YouTube iframe video container; exercise video links can be added
+  later. Load a video only when the user requests it.
 - Persist an in-progress session; recover it after process death or restart.
 - Display completed workouts, exercise history and a weekly training streak.
 - Export and restore local data; support kg and lb.
@@ -78,8 +79,10 @@ but do not implement them speculatively.
 6. **Finish:** explicitly finish the workout. Its completed sets become
    visible in history and count toward the streak; an unfinished session does
    not. Allow editing an in-progress set and clearly handle undoing completion.
-7. **Learn:** open an exercise's offline instructions. Opening its video is
-   optional and requires connectivity; show an error if it cannot be opened.
+7. **Learn:** open an exercise's offline instructions. If a YouTube video is
+   configured, offer to play it in the reusable embedded player. If no video
+   is configured, show a clear placeholder. Playback requires connectivity;
+   show an error and retry option if it cannot be opened.
 8. **Protect:** export a backup to a user-selected location and restore it
    after confirmation, including plans, active session and history.
 
@@ -156,8 +159,8 @@ another week. Test year boundaries and daylight-saving transitions.
 - Kotlin, Jetpack Compose, Android lifecycle components, Room/SQLite and
   coroutines. Use current stable compatible versions at implementation time.
 - Native Android notification and scheduling APIs. Use a lightweight HTTP
-  client only for the catalog and videos; no network dependency in the
-  workout path.
+  client for the catalog and an Android WebView for the YouTube iframe;
+  neither is needed for offline workout logging.
 - Define the minimum Android version after checking dependencies and target
   devices. Use a release build for performance measurements.
 
@@ -188,6 +191,25 @@ Use explicit numeric representations and unit conversions that avoid
 floating-point drift; retain enough precision to display user-entered loads.
 Migrations must preserve existing history. On validation failure, do not
 silently replace values or discard records.
+
+### Exercise video container
+
+- Implement one reusable Compose video container backed by an Android WebView
+  hosting a YouTube iframe player. Keep playback out of the workout logging
+  screen and initialize it only after the user chooses to play.
+- Exercise video references are optional. The first release needs no
+  preselected links: show a useful placeholder when one is absent. Later,
+  video references can be added through a validated plan-catalog update.
+- Accept only validated YouTube video IDs or recognized YouTube video URLs;
+  construct the embed URL ourselves rather than rendering arbitrary iframe
+  HTML supplied by a plan. Do not copy or download videos into the app.
+- Handle offline, unavailable, embedding-disabled and player-error states
+  visibly, with retry where appropriate. Public YouTube videos do not
+  necessarily allow embedding; verify each selected video and applicable
+  rights and platform terms before publishing its link.
+- Stop and release playback when leaving the exercise screen. Explain that
+  playing a video connects to YouTube and is subject to its privacy practices;
+  no YouTube player or network request should load before the user opts in.
 
 ### Catalog and trust
 
@@ -239,8 +261,10 @@ agreed lower-end Android phone, not guaranteed results:
   leaves current data intact.
 - Android tests: start and complete a set, focus advances correctly, timer
   starts/replaces/cancels, permission denial is explained, offline workout,
-  process death, background expiry and reboot recovery. Test notification
-  behavior on supported Android versions and actual devices.
+  process death, background expiry and reboot recovery. Test the video
+  placeholder, opt-in player loading, offline/error states and playback
+  cleanup. Test notification behavior on supported Android versions and
+  actual devices.
 - End-to-end: install a verified 12-week/five-day fixture, inspect each
   week/day and prescribed set against its authorized source, log a session
   offline, kill/restart, finish it, export, restore and verify history.
@@ -261,7 +285,7 @@ elapsed time but requires agreed interfaces and integration.
 | 0. Decisions and reference audit (2–4 days) | Confirm device, minimum Android version, timer defaults and plan-content rights; inventory every week/day, identify table anomalies and define plan fixture and acceptance cases. | Content audit, Android timer spike and UX sketches can run independently. No production content ships until rights are cleared. |
 | 1. Foundation and contracts (2–4 days) | Android project; navigation shell; plan/session schema and migrations; agreed data and timer interfaces; test infrastructure. | Schema/design and initial UI prototypes can run in parallel after interfaces are agreed. |
 | 2. Core vertical slice (1–2 weeks) | Install a verified test plan; start a day; log and persist sets; navigate; recover; finish offline. | Plan parser/catalog, persistence/domain, and workout UI can run as separate branches against Phase 1 contracts. Integrate and test the full flow before proceeding. |
-| 3. Timer and guidance (3–5 days) | Automatic rest timer and controls, notifications, offline exercise detail and external video flow. | Timer/platform and exercise-content UI can proceed in parallel with Phase 2 once contracts exist; both integrate with the workout screen. |
+| 3. Timer and guidance (3–5 days) | Automatic rest timer and controls, notifications, offline exercise detail and reusable YouTube iframe player with an empty-video placeholder. | Timer/platform and exercise-content UI can proceed in parallel with Phase 2 once contracts exist; both integrate with the workout screen. |
 | 4. History and data safety (3–5 days) | Local history, streaks, backup/export and restore. | History/streak and backup can proceed in parallel after the database contract stabilizes. |
 | 5. Hardening and release (1–2 weeks) | Device testing, performance profiling, accessibility, content review and signed release candidate. | Performance, accessibility, timer device testing and content review can run in parallel; release depends on all blocking findings being resolved. |
 
