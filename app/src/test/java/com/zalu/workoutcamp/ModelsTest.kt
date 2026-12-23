@@ -1,0 +1,65 @@
+package com.zalu.workoutcamp
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Test
+import java.time.LocalDate
+
+class ModelsTest {
+    @Test fun streakCountsWeeksAcrossYearBoundary() {
+        assertEquals(2, weeklyStreak(listOf("2025-12-29", "2026-01-05"), LocalDate.parse("2026-01-07")))
+        assertEquals(2, weeklyStreak(listOf("2025-12-29", "2026-01-05"), LocalDate.parse("2026-01-12")))
+        assertEquals(0, weeklyStreak(listOf("2025-12-29", "2026-01-05"), LocalDate.parse("2026-01-19")))
+    }
+
+    @Test fun importsDistinctWeekPrescriptionsAndContinuationSets() {
+        val tables = (0 until 60).joinToString("") { index ->
+            val reps = index % 12 + 1
+            """<table><thead><tr><th>Exercise</th><th>Sets</th><th>Reps</th></tr></thead>
+                <tbody><tr><td>1</td><td>Squat</td><td>1</td><td>$reps reps</td><td>@8</td></tr>
+                <tr><td></td><td></td><td>2</td><td>$reps reps</td><td>—</td></tr></tbody></table>"""
+        }
+        val plan = importSavedPlan(tables)
+        assertEquals(12, plan.weeks.size)
+        assertEquals(5, plan.weeks[0].size)
+        assertEquals(3, plan.weeks[0][0].exercises[0].sets.size)
+        assertEquals("@8", plan.weeks[0][0].exercises[0].sets[0].intensity)
+        assertEquals("2 reps", plan.weeks[1][0].exercises[0].sets[1].reps)
+    }
+
+    @Test fun rejectsIncompleteSavedPage() {
+        assertThrows(IllegalArgumentException::class.java) { importSavedPlan("<table></table>") }
+    }
+
+    @Test fun prefillUsesLatestMatchingSetAndPreservesEdits() {
+        val day = WorkoutDay("Day", listOf(ExercisePlan("Squat", List(3) { Prescription("5") })))
+        val sets = expand(day).toMutableList()
+        sets[0] = sets[0].copy(weight = "40", reps = "5", completedAt = 1)
+        sets[1] = sets[1].copy(weight = "50", reps = "3", completedAt = 2)
+        val session = Session("id", "day", "plan", day, sets, currentSet = 2)
+        val filled = prefill(session, emptyList(), "kg")
+        assertEquals("50", filled.sets[2].weight)
+        assertEquals("3", filled.sets[2].reps)
+        val edited = session.copy(sets = sets.toMutableList().apply { this[2] = this[2].copy(weight = "7", edited = true) })
+        assertEquals("7", prefill(edited, emptyList(), "kg").sets[2].weight)
+    }
+
+    @Test fun prefillUsesFixedTargetWhenThereIsNoHistory() {
+        val day = WorkoutDay("Day", listOf(ExercisePlan("Squat", listOf(Prescription("5 reps")))))
+        val session = Session("id", "day", "plan", day, expand(day))
+        val filled = prefill(session, emptyList(), "kg")
+        assertEquals("", filled.sets[0].weight)
+        assertEquals("5", filled.sets[0].reps)
+    }
+
+    @Test fun catalogRequiresVersionedHttpsEntries() {
+        fun parse(json: String) = parseCatalog(com.google.gson.JsonParser.parseString(json).asJsonObject)
+        assertEquals("Example", parse("""{"schema":1,"plans":[{"name":"Example","url":"https://example.com/plan.json"}]}""")[0].name)
+        assertThrows(IllegalArgumentException::class.java) {
+            parse("""{"schema":1,"plans":[{"name":"Example","url":"http://example.com/plan.json"}]}""")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            parse("""{"schema":2,"plans":[{"name":"Example","url":"https://example.com/plan.json"}]}""")
+        }
+    }
+}

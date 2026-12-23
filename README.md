@@ -1,0 +1,80 @@
+# Workoutcamp
+
+An Android 10+ offline-first workout tracker, built with Kotlin and Jetpack
+Compose. This is an early implementation, not a production release.
+
+## Run
+
+Install Android SDK 35 and JDK 17 or newer, then:
+
+```sh
+./gradlew :app:assembleDebug :app:testDebugUnitTest
+adb install app/build/outputs/apk/debug/app-debug.apk
+```
+
+Select **Install starter demo** to try a small original plan. To use the
+previously supplied workout, transfer your saved HTML to the device and choose
+**Import saved plan HTML**. The importer reads the 60 workout tables locally,
+preserves per-week prescriptions and imports the saved program guidance. It
+does not upload the file or execute its scripts. The source page does not
+include exercise videos; the app supplies independently written exercise
+instructions and placeholders for videos.
+
+Additional plans can be installed from a direct HTTPS URL containing a
+Workoutcamp plan JSON object. Alternatively, enter an HTTPS URL to a catalog
+manifest and select a plan from it. No hosted catalog is configured yet.
+Only distribute content for which you have the appropriate rights.
+
+For example, the supported plan format is:
+
+```json
+{
+  "id": "my-plan",
+  "version": 1,
+  "name": "My plan",
+  "weeks": [[{
+    "name": "Full body",
+    "exercises": [{
+      "name": "Bodyweight Squat",
+      "instructions": "Lower with control, then stand.",
+      "videoId": null,
+      "sets": [
+        {"reps": "8–12 reps", "intensity": ""},
+        {"reps": "8–12 reps", "intensity": ""}
+      ]
+    }]
+  }]]
+}
+```
+
+`videoId` may be a valid 11-character YouTube video ID; omit it or use
+`null` when no video is available. The outer array contains weeks, and each
+inner array contains that week's days. Each element in `sets` represents one
+set. Optional exercise `restSeconds` is overridden by the user's exercise
+rest setting.
+
+A catalog manifest has this form:
+
+```json
+{
+  "schema": 1,
+  "plans": [{"name": "My plan", "url": "https://example.com/my-plan.json"}]
+}
+```
+
+Workouts, history and settings are stored on the device. Backups are
+unencrypted JSON files; restoring one replaces current local data. Rest
+alerts depend on Android notification and alarm permissions and may be
+delayed by device battery policies.
+
+## Current limitations
+
+- The saved-page importer supports the supplied 12-week, five-day table
+  layout; it is not a general-purpose HTML importer.
+- YouTube is loaded on demand, but individual video links must first be added
+  to plan data. Playback errors shown inside YouTube's iframe may require the
+  user to close and retry the player.
+- There is no preconfigured hosted catalog, automatic progression or
+  exercise swapping.
+- Performance targets, accessibility, backup recovery and notifications
+  across Android versions and vendors still need release-grade validation.

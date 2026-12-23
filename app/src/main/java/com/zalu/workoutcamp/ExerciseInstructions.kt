@@ -1,0 +1,26 @@
+package com.zalu.workoutcamp
+
+val exerciseInstructions = mapOf(
+    "Squat (Barbell)" to "Place the bar securely across your upper back. Brace, bend your hips and knees, then stand by pushing through your feet.",
+    "Deadlift (Barbell)" to "Stand close to the bar, brace your torso and grip the bar. Push the floor away and stand tall, keeping the bar close.",
+    "Bulgarian Split Squat (Dumbbell)" to "Place your rear foot on a bench. Lower under control by bending the front knee and hip, then press back up.",
+    "Leg Curl" to "Set the machine for your body, bend your knees against the pad, then return slowly.",
+    "Standing Calf Raise" to "Stand on the platform and rise onto your toes. Lower your heels under control.",
+    "Bench Press (Barbell)" to "Lie on the bench with feet planted. Lower the bar toward your chest under control, then press upward.",
+    "Barbell Row" to "Hinge at the hips and brace. Pull the bar toward your torso, then lower it with control.",
+    "Overhead Press (Barbell)" to "Stand braced with the bar at shoulder height. Press overhead and lower under control.",
+    "Chin-Up (Weighted)" to "Grip the bar with palms facing you. Pull until your chin approaches the bar, then lower under control. Add external weight only if appropriate.",
+    "Tricep Pushdown (Cable)" to "Keep elbows near your sides and straighten your arms against the cable. Return slowly.",
+    "Bicep Curl (Dumbbell)" to "Keep upper arms near your sides. Curl the weights toward your shoulders, then lower under control.",
+    "Hip Thrust (Barbell)" to "Support your upper back on a bench with the bar over your hips. Drive through your feet to raise your hips, then lower.",
+    "Leg Press" to "Sit supported with feet on the platform. Bend your knees under control, then press the platform away.",
+    "Leg Extension" to "Set the machine so its pivot aligns with your knee. Straighten your legs against the pad, then lower slowly.",
+    "Seated Calf Raise" to "Sit with the pad on your thighs and the balls of your feet on the platform. Raise and lower your heels under control.",
+    "Bench Press (Dumbbell)" to "Lie on a bench with feet planted. Lower the dumbbells beside your chest, then press upward under control.",
+    "Dip (Weighted)" to "Support yourself on parallel bars. Bend your elbows to lower comfortably, then press back up. Add external weight only if appropriate.",
+    "Chest Fly" to "With a slight bend in your elbows, bring your arms together in front of your chest, then return under control.",
+    "Seated Row" to "Sit tall and pull the handle toward your torso. Extend your arms slowly without letting the weight pull you forward.",
+    "Lat Pulldown" to "Sit secured beneath the pads. Pull the bar toward your upper chest and return under control.",
+    "Back Extension (Weighted)" to "Secure your legs and hinge forward at the hips. Raise your torso to a neutral position, then lower under control.",
+    "Face Pull" to "Pull the cable toward your face with elbows raised and hands apart, then return slowly.",
+)
