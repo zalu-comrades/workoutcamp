@@ -306,17 +306,26 @@ elapsed time but requires agreed interfaces and integration.
   without explicit authorization. Do not treat generated descriptions or
   copied video links as rights-cleared content.
 
-## 10. Decisions to confirm before implementation
+## 10. Confirmed and outstanding decisions
 
-1. The target Android phone(s) for device testing. Android 10 is the minimum;
-   iOS is out of scope.
-2. The rights and intended distribution of the reference plan and exercise
-   instructions/videos; whether the initial plan will instead be independently
-   authored or personally imported.
-3. Whether rest time varies by exercise and the acceptable behavior when
-   Android cannot deliver an exact alert. The default is three minutes, with
-   configurable chime and vibration.
-4. Whether restore should replace existing data or merge it. The
-   Monday–Sunday weekly streak is confirmed.
+### Confirmed
+
+- Android 10 (API 29) minimum; no iOS support.
+- Offer users a catalog of downloadable plans from multiple sources.
+- Default rest is three minutes with configurable chime and vibration.
+- Autofill uses the last recorded set of the same exercise; no automatic weight
+  progression in the first release.
+- Count the weekly streak Monday through Sunday.
+- Use a reusable YouTube iframe container; video links can be added later.
+
+### Still to decide or verify
+
+1. Which Android devices should be used for testing?
+2. Verify rights for distributed plans, exercise instructions and video links.
+   If rights are unavailable, decide which independently authored or licensed
+   content to include.
+3. Should rest durations vary by exercise, and what fallback is acceptable
+   when Android cannot deliver an exact alert?
+4. Should restoring a backup replace existing data or merge it?
 
 No application implementation has started under this specification.
