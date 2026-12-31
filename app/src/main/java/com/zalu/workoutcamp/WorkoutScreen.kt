@@ -89,20 +89,23 @@ fun ColumnScope.WorkoutScreen(
         state.exerciseRest[exercise.name] ?: exercise.restSeconds ?: state.restSeconds
 
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Back to train") }
+        IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
+            Icon(Icons.Default.ArrowBack, contentDescription = "Back to train")
+        }
         session.startedAt?.let {
             Surface(
-                modifier = Modifier.weight(1f).heightIn(min = 40.dp),
+                modifier = Modifier.weight(1f).height(48.dp),
                 shape = RoundedCornerShape(50),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             ) {
-                Box(Modifier.fillMaxSize().padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxWidth().fillMaxHeight().padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
                     WorkoutDurationText(it)
                 }
             }
             Spacer(Modifier.width(8.dp))
         }
-        OutlinedButton(onClick = { showTimer = true }, modifier = Modifier.weight(1f)) {
+        OutlinedButton(onClick = { showTimer = true }, modifier = Modifier.weight(1f).height(48.dp),
+            contentPadding = PaddingValues(horizontal = 4.dp)) {
             TimerText(state.timer, prefix = "Rest ")
         }
         Spacer(Modifier.width(8.dp))
@@ -120,7 +123,7 @@ fun ColumnScope.WorkoutScreen(
                     onFinished()
                 }
             }
-        }) { Text("Finish") }
+        }, modifier = Modifier.height(48.dp), contentPadding = PaddingValues(horizontal = 12.dp)) { Text("Finish") }
     }
     val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
     val lifecycle = LocalLifecycleOwner.current.lifecycle
