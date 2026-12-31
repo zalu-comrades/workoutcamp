@@ -12,6 +12,7 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -89,6 +90,18 @@ fun ColumnScope.WorkoutScreen(
 
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Back to train") }
+        session.startedAt?.let {
+            Surface(
+                modifier = Modifier.weight(1f).heightIn(min = 40.dp),
+                shape = RoundedCornerShape(50),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            ) {
+                Box(Modifier.fillMaxSize().padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
+                    WorkoutDurationText(it)
+                }
+            }
+            Spacer(Modifier.width(8.dp))
+        }
         OutlinedButton(onClick = { showTimer = true }, modifier = Modifier.weight(1f)) {
             TimerText(state.timer, prefix = "Rest ")
         }
@@ -109,7 +122,6 @@ fun ColumnScope.WorkoutScreen(
             }
         }) { Text("Finish") }
     }
-    session.startedAt?.let { WorkoutDurationText(it) }
     val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var permissionsChecked by remember { mutableIntStateOf(0) }
@@ -378,7 +390,11 @@ private fun WorkoutDurationText(startedAt: Long) {
             delay(1000)
         }
     }
-    Text("Workout ${formatWorkoutDuration(now - startedAt)}", style = MaterialTheme.typography.labelLarge)
+    Text(
+        "Workout ${formatWorkoutDuration(now - startedAt)}",
+        style = MaterialTheme.typography.labelMedium,
+        maxLines = 1,
+    )
 }
 
 private class SetDraft(set: LoggedSet) {
