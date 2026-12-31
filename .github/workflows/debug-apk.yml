@@ -1,0 +1,46 @@
+name: Manual debug APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Android SDK packages
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Build and test
+        run: ./gradlew :app:assembleDebug :app:testDebugUnitTest --no-daemon
+
+      - name: Prepare APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk workoutcamp-debug.apk
+
+      - name: Publish debug APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="manual-debug-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$tag" workoutcamp-debug.apk \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "Manual debug build #${GITHUB_RUN_NUMBER} (attempt ${GITHUB_RUN_ATTEMPT})" \
+            --notes "Debug APK built from commit ${GITHUB_SHA}."
+          echo "[Download workoutcamp-debug.apk](https://github.com/${GITHUB_REPOSITORY}/releases/download/${tag}/workoutcamp-debug.apk)" >> "$GITHUB_STEP_SUMMARY"
